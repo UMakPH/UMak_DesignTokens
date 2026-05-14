@@ -1,9 +1,18 @@
 #!/usr/bin/env node
-// Reads UMak_BrandMD/DESIGN.md and emits typed TS sources + a theme.css string
-// + a W3C DTCG tokens.json into src/generated/.
+// Reads UMak_BrandMD/DESIGN.md (single source of truth) and emits:
 //
-// Generated files are committed so consumers of the npm package never need
-// access to UMak_BrandMD.
+//   src/generated/*.ts          — typed token modules consumed by tsup
+//   src/generated/tokens.css    — CSS custom properties (light + dark)
+//   src/generated/anti-fouc.js  — inline dark-mode anti-FOUC script
+//   src/generated/tokens.json   — W3C DTCG JSON
+//   src/generated/Tokens.swift  — Swift static constants for the SwiftUI package
+//
+// The static (non-TS) artifacts above are copied verbatim into dist/<group>/ by
+// tsup's onSuccess hook. This split exists because tsup wipes dist/ before
+// building, so all static assets must be regenerated under src/generated/ and
+// then re-placed by tsup itself.
+//
+// THIS FILE MUST NOT INVENT TOKEN VALUES. Every value comes from DESIGN.md.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -22,6 +31,40 @@ const raw = readFileSync(DESIGN_MD, "utf8");
 const match = raw.match(/^---\n([\s\S]*?)\n---/);
 if (!match) throw new Error(`No YAML frontmatter found in ${DESIGN_MD}`);
 const spec = yaml.load(match[1]);
+
+const REQUIRED_KEYS = [
+  "version",
+  "name",
+  "colors",
+  "dark-colors",
+  "typography",
+  "rounded",
+  "spacing",
+  "components",
+  "shadows",
+  "z-index",
+  "breakpoints",
+  "motion",
+  "border-width",
+  "focus-ring",
+  "opacity",
+  "icon-size",
+  "avatar-size",
+  "sizes",
+  "toggle",
+  "dark-toggle",
+  "fonts",
+  "brand",
+  "logos",
+];
+for (const k of REQUIRED_KEYS) {
+  if (!(k in spec)) {
+    throw new Error(
+      `DESIGN.md is missing required token group: \`${k}\`. ` +
+        `generate.mjs refuses to invent values. Add the group to DESIGN.md and re-run.`,
+    );
+  }
+}
 
 const {
   version,
@@ -51,8 +94,6 @@ const {
 } = spec;
 
 // ── 2. Reference resolution ──────────────────────────────────────────────
-// Supports a single-level `{group.key}` reference, plus a `{focus-ring.color}`
-// style reference where the resolved value is itself a token reference.
 function lookup(group, key, scope) {
   const table = scope[group];
   if (!table) throw new Error(`Unknown token group: ${group}`);
@@ -157,9 +198,7 @@ write(
   )} as const;\n`,
 );
 
-// ── 5. Emit theme.css ────────────────────────────────────────────────────
-// Variable-prefix conventions are aligned with UMak_PublicAssets/assets/theme.css
-// (so consumers can use either source interchangeably).
+// ── 5. Emit tokens.css (CSS custom properties, light + dark) ──────────────
 function cssLines(record, prefix = "") {
   return Object.entries(record).map(([k, v]) => `  --${prefix}${k}: ${v};`);
 }
@@ -227,7 +266,7 @@ function darkVars() {
   return parts.join("\n");
 }
 
-const themeCss = `/* AUTO-GENERATED from UMak_BrandMD/DESIGN.md — do not edit by hand. */
+const tokensCss = `/* AUTO-GENERATED from UMak_BrandMD/DESIGN.md — do not edit by hand. */
 :root {
 ${lightVars()}
 }
@@ -236,14 +275,23 @@ ${lightVars()}
 ${darkVars()}
 }
 `;
-writeFileSync(resolve(OUT, "theme.css"), themeCss);
+writeFileSync(resolve(OUT, "tokens.css"), tokensCss);
 
 write(
   "css.ts",
-  `${HEADER}\nexport const css = ${JSON.stringify(themeCss)};\nexport default css;\n`,
+  `${HEADER}\nexport const css = ${JSON.stringify(tokensCss)};\nexport default css;\n`,
 );
 
-// ── 6. Emit W3C DTCG JSON ────────────────────────────────────────────────
+// ── 6. Emit anti-fouc.js (the inline dark-mode init script) ───────────────
+const STORAGE_KEY = "umak-theme";
+const antiFoucBody = `(function(){var t=localStorage.getItem('${STORAGE_KEY}')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();`;
+const antiFoucJs = `/* AUTO-GENERATED from UMak_BrandMD/DESIGN.md — do not edit by hand. */
+/* Inline this in <head> before any stylesheet to avoid a flash of incorrect theme. */
+${antiFoucBody}
+`;
+writeFileSync(resolve(OUT, "anti-fouc.js"), antiFoucJs);
+
+// ── 7. Emit W3C DTCG JSON ────────────────────────────────────────────────
 const dtcgColor = (v) => ({ $value: v, $type: "color" });
 const dtcgDim = (v) => ({ $value: v, $type: "dimension" });
 const dtcgDur = (v) => ({ $value: v, $type: "duration" });
@@ -314,7 +362,151 @@ writeFileSync(
   JSON.stringify(dtcg, null, 2) + "\n",
 );
 
-// ── 7. Emit generated barrel ─────────────────────────────────────────────
+// ── 8. Emit Tokens.swift (for the SwiftUI package) ───────────────────────
+function swiftIdent(key) {
+  // primary-60 → primary60, text-on-primary → textOnPrimary
+  const camel = key.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+  // Swift identifiers can't start with a digit
+  return /^[0-9]/.test(camel) ? `_${camel}` : camel;
+}
+
+function swiftHexLiteral(hex) {
+  // "#111c4e" → 0x111C4E (no alpha; consumer expands to RGB in SwiftUI Color extension)
+  const v = hex.replace("#", "").toUpperCase();
+  return `0x${v}`;
+}
+
+function swiftDimensionLiteral(value) {
+  // "16px" → 16, "1.5px" → 1.5, "9999px" → 9999, "0px" → 0
+  const m = String(value).match(/^(-?\d+(?:\.\d+)?)px$/);
+  if (m) return m[1];
+  // bare number → as-is
+  if (typeof value === "number") return String(value);
+  if (/^-?\d+(?:\.\d+)?$/.test(String(value))) return String(value);
+  return null;
+}
+
+function swiftColorBlock(name, palette) {
+  const lines = [`public enum ${name} {`];
+  for (const [k, v] of Object.entries(palette)) {
+    if (typeof v !== "string" || !v.startsWith("#")) continue;
+    lines.push(
+      `    /// ${k} = ${v}`,
+      `    public static let ${swiftIdent(k)}: UInt32 = ${swiftHexLiteral(v)}`,
+    );
+  }
+  lines.push("}");
+  return lines.join("\n");
+}
+
+function swiftDimensionBlock(name, record, suffix = "") {
+  const lines = [`public enum ${name} {`];
+  for (const [k, v] of Object.entries(record)) {
+    const lit = swiftDimensionLiteral(v);
+    if (lit === null) continue;
+    lines.push(
+      `    /// ${k}${suffix ? ` (${suffix})` : ""} = ${v}`,
+      `    public static let ${swiftIdent(k)}: CGFloat = ${lit}`,
+    );
+  }
+  lines.push("}");
+  return lines.join("\n");
+}
+
+function swiftStringBlock(name, record) {
+  const lines = [`public enum ${name} {`];
+  for (const [k, v] of Object.entries(record)) {
+    lines.push(
+      `    /// ${k}`,
+      `    public static let ${swiftIdent(k)}: String = ${JSON.stringify(String(v))}`,
+    );
+  }
+  lines.push("}");
+  return lines.join("\n");
+}
+
+function swiftTypographyBlock() {
+  const lines = ["public enum UMakTypography {"];
+  for (const [k, v] of Object.entries(typography)) {
+    const fontSize = swiftDimensionLiteral(v.fontSize);
+    const lh = typeof v.lineHeight === "number" ? v.lineHeight : `"${v.lineHeight}"`;
+    lines.push(
+      `    /// ${k}`,
+      `    public enum ${swiftIdent(k)} {`,
+      `        public static let fontFamily: String = ${JSON.stringify(v.fontFamily)}`,
+      `        public static let fontSize: CGFloat = ${fontSize ?? 0}`,
+      `        public static let fontWeight: Int = ${v.fontWeight}`,
+      `        public static let lineHeight: Double = ${typeof v.lineHeight === "number" ? v.lineHeight : 1.5}`,
+      ...(v.letterSpacing
+        ? [`        public static let letterSpacing: String = ${JSON.stringify(v.letterSpacing)}`]
+        : []),
+      `    }`,
+    );
+  }
+  lines.push("}");
+  return lines.join("\n");
+}
+
+const swiftFile = `// AUTO-GENERATED from UMak_BrandMD/DESIGN.md — do not edit by hand.
+// Generated by @umak/design-tokens · scripts/generate.mjs
+//
+// Consumed by the UMak_SwiftUI package which wraps these constants in
+// SwiftUI \`Color\` and \`Font\` extensions. Color values are stored as packed
+// UInt32 RGB literals (no alpha) — the consumer expands them.
+
+import Foundation
+import CoreGraphics
+
+public enum UMakTokens {
+    public static let version: String = ${JSON.stringify(String(version))}
+    public static let name: String = ${JSON.stringify(String(name))}
+}
+
+// MARK: - Colors (light)
+${swiftColorBlock("UMakColors", colors)}
+
+// MARK: - Colors (dark mode overrides)
+${swiftColorBlock("UMakDarkColors", darkColors)}
+
+// MARK: - Spacing
+${swiftDimensionBlock("UMakSpacing", spacing)}
+
+// MARK: - Radius
+${swiftDimensionBlock("UMakRadius", rounded)}
+
+// MARK: - Border width
+${swiftDimensionBlock("UMakBorderWidth", borderWidth)}
+
+// MARK: - Icon size
+${swiftDimensionBlock("UMakIconSize", iconSize)}
+
+// MARK: - Avatar size
+${swiftDimensionBlock("UMakAvatarSize", avatarSize)}
+
+// MARK: - Component sizes
+${swiftDimensionBlock("UMakSizes", sizes)}
+
+// MARK: - Breakpoints
+${swiftDimensionBlock("UMakBreakpoints", breakpoints)}
+
+// MARK: - Typography
+${swiftTypographyBlock()}
+
+// MARK: - Motion (durations are ms strings, easings are CSS cubic-bezier strings)
+${swiftStringBlock("UMakDuration", motion.duration)}
+${swiftStringBlock("UMakEasing", motion.easing)}
+
+// MARK: - Brand
+public enum UMakBrand {
+    public static let tagline: String = ${JSON.stringify(String(brand.tagline))}
+    public static let contactEmail: String = ${JSON.stringify(String(brand["contact-email"]))}
+    public static let copyrightShort: String = ${JSON.stringify(String(brand["copyright-short"]))}
+    public static let copyrightNotice: String = ${JSON.stringify(String(brand["copyright-notice"]))}
+}
+`;
+writeFileSync(resolve(OUT, "Tokens.swift"), swiftFile);
+
+// ── 9. Emit generated barrel ─────────────────────────────────────────────
 write(
   "index.ts",
   `${HEADER}
@@ -343,7 +535,7 @@ export { meta } from "./meta.js";
 `,
 );
 
-// ── 8. Console report ────────────────────────────────────────────────────
+// ── 10. Console report ───────────────────────────────────────────────────
 console.log(`✓ Generated tokens in ${OUT}`);
 console.log(`  - ${Object.keys(colors).length} colors`);
 console.log(`  - ${Object.keys(darkColors).length} dark-mode overrides`);
@@ -364,3 +556,4 @@ console.log(
 );
 console.log(`  - ${Object.keys(sizes).length} component sizes`);
 console.log(`  - ${Object.keys(logos).length} approved logo assets`);
+console.log(`  + tokens.css, anti-fouc.js, tokens.json, Tokens.swift`);

@@ -2,7 +2,7 @@
 
 > The complete UMak design system as code — typed JS constants, CSS custom properties, a Tailwind preset, W3C DTCG JSON, an anti-FOUC theme script, media-query helpers, and brand metadata. All generated from [`UMak_BrandMD/DESIGN.md`](https://github.com/UMakPH/UMak_BrandMD/blob/main/DESIGN.md).
 
-**npm:** `@umak/design-tokens` · **Category:** NPM library · foundational · **Status:** alpha (v0.1.0)
+**npm:** `@umak/design-tokens` · **Category:** NPM library · foundational · **Status:** v0.1.0 — Implemented (API locked; not yet published)
 
 The keystone library of the [UMakPH](https://github.com/UMakPH) ecosystem. Every other UMak tool — the Tailwind preset, the React components, the Figma plugin, the TUI, the SwiftUI package — consumes this package so the brand stays in lockstep with `DESIGN.md` (the source of truth maintained by CIC).
 

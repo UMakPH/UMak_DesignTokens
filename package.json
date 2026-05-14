@@ -1,14 +1,15 @@
 {
   "name": "@umak/design-tokens",
   "version": "0.1.0",
-  "description": "Design tokens for the UMak design system — typed JS constants, CSS custom properties, Tailwind preset, and W3C DTCG JSON, generated from UMak_BrandMD/DESIGN.md.",
+  "description": "Design tokens for the UMak design system — typed JS constants, CSS custom properties, Tailwind preset, W3C DTCG JSON, and Swift constants, generated from UMak_BrandMD/DESIGN.md.",
   "keywords": [
     "design-tokens",
     "design-system",
     "umak",
     "css-variables",
     "tailwind",
-    "dtcg"
+    "dtcg",
+    "swiftui"
   ],
   "license": "MIT",
   "author": "JR Grate <cic@umak.edu.ph>",
@@ -22,47 +23,44 @@
   },
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/js/index.cjs",
+  "module": "./dist/js/index.mjs",
+  "types": "./dist/js/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "types": "./dist/js/index.d.ts",
+      "import": "./dist/js/index.mjs",
+      "require": "./dist/js/index.cjs"
     },
-    "./css": {
-      "types": "./dist/css.d.ts",
-      "import": "./dist/css.js",
-      "require": "./dist/css.cjs"
-    },
+    "./css": "./dist/css/tokens.css",
+    "./css/anti-fouc": "./dist/css/anti-fouc.js",
     "./tailwind": {
-      "types": "./dist/tailwind.d.ts",
-      "import": "./dist/tailwind.js",
-      "require": "./dist/tailwind.cjs"
+      "types": "./dist/tailwind/preset.d.ts",
+      "require": "./dist/tailwind/preset.cjs",
+      "import": "./dist/tailwind/preset.mjs"
     },
-    "./dtcg": {
-      "types": "./dist/dtcg.d.ts",
-      "import": "./dist/dtcg.js",
-      "require": "./dist/dtcg.cjs"
-    },
+    "./dtcg": "./dist/dtcg/tokens.json",
+    "./swift": "./dist/swift/Tokens.swift",
     "./theme-script": {
-      "types": "./dist/theme-script.d.ts",
-      "import": "./dist/theme-script.js",
-      "require": "./dist/theme-script.cjs"
+      "types": "./dist/js/theme-script.d.ts",
+      "import": "./dist/js/theme-script.mjs",
+      "require": "./dist/js/theme-script.cjs"
     },
     "./media": {
-      "types": "./dist/media.d.ts",
-      "import": "./dist/media.js",
-      "require": "./dist/media.cjs"
+      "types": "./dist/js/media.d.ts",
+      "import": "./dist/js/media.mjs",
+      "require": "./dist/js/media.cjs"
     },
     "./brand": {
-      "types": "./dist/brand.d.ts",
-      "import": "./dist/brand.js",
-      "require": "./dist/brand.cjs"
+      "types": "./dist/js/brand.d.ts",
+      "import": "./dist/js/brand.mjs",
+      "require": "./dist/js/brand.cjs"
     },
-    "./theme.css": "./dist/theme.css",
-    "./tokens.json": "./dist/tokens.json",
+    "./css-string": {
+      "types": "./dist/js/css.d.ts",
+      "import": "./dist/js/css.mjs",
+      "require": "./dist/js/css.cjs"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -70,7 +68,8 @@
     "src",
     "scripts",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "API-LOCK.md"
   ],
   "scripts": {
     "generate": "node scripts/generate.mjs",
