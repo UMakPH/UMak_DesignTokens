@@ -1,0 +1,185 @@
+/* AUTO-GENERATED from UMak_BrandMD/DESIGN.md — do not edit by hand. */
+:root {
+  /* Brand & palette */
+  --primary: #111c4e;
+  --primary-60: #47528a;
+  --primary-80: #28336b;
+  --primary-20: #060e33;
+  --primary-10: #01061c;
+  --secondary: #f5ec3a;
+  --secondary-light: #fff989;
+  --secondary-mid: #fef760;
+  --tertiary: #105389;
+  --tertiary-10: #c0d5f0;
+  --tertiary-30: #8bb0dc;
+  --tertiary-50: #406fa5;
+  --tertiary-70: #275996;
+  --neutral: #ffffff;
+  --surface: #f5f6fa;
+  --surface-variant: #eaecf4;
+  --on-surface: #111c4e;
+  --on-surface-variant: #47528a;
+  --error: #c0392b;
+  --error-light: #fdecea;
+  --success: #1a7a4a;
+  --success-light: #e6f5ed;
+  --warning: #b8860b;
+  --warning-light: #fffbea;
+  --text-primary: #222222;
+  --text-secondary: #47528a;
+  --text-muted: #7c85a8;
+  --text-disabled: #b0b8d4;
+  --text-on-primary: #ffffff;
+  --text-on-secondary: #111c4e;
+  --border: #d0d5e8;
+  --border-focus: #105389;
+  --divider: #e4e8f4;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-base: 8px;
+  --space-gutter: 24px;
+  --space-margin: 32px;
+
+  /* Radius */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* Border width */
+  --border-w-thin: 1px;
+  --border-w-base: 1.5px;
+  --border-w-thick: 2px;
+  --border-w-accent: 3px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(17, 28, 78, 0.06);
+  --shadow-sm: 0 2px 4px rgba(17, 28, 78, 0.08);
+  --shadow-md: 0 2px 8px rgba(17, 28, 78, 0.10);
+  --shadow-lg: 0 4px 16px rgba(17, 28, 78, 0.12);
+  --shadow-xl: 0 8px 32px rgba(17, 28, 78, 0.20);
+  --shadow-focus: 0 0 0 3px rgba(16, 83, 137, 0.15);
+  --shadow-focus-strong: 0 0 0 3px rgba(16, 83, 137, 0.20);
+
+  /* Z-index */
+  --z-hide: -1;
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-overlay: 1200;
+  --z-modal: 1300;
+  --z-popover: 1400;
+  --z-tooltip: 1500;
+  --z-toast: 1600;
+  --z-toggle: 9999;
+
+  /* Breakpoints */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-app-mobile: 600px;
+
+  /* Motion */
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --duration-slower: 300ms;
+  --ease-linear: linear;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Opacity */
+  --opacity-disabled: 0.5;
+  --opacity-muted: 0.7;
+  --opacity-overlay: 0.5;
+  --opacity-hero-overlay-max: 0.1;
+  --opacity-sidebar-label: 0.5;
+
+  /* Icon & avatar sizes */
+  --icon-xs: 12px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+  --icon-hamburger: 36px;
+  --avatar-xs: 24px;
+  --avatar-sm: 32px;
+  --avatar-md: 40px;
+  --avatar-lg: 56px;
+  --avatar-xl: 80px;
+
+  /* Component fixed sizes */
+  --size-top-bar-height: 56px;
+  --size-navbar-height: 64px;
+  --size-sidebar-width: 256px;
+  --size-modal-max-width: 480px;
+  --size-content-max-width: 1280px;
+  --size-button-sm-height: 32px;
+  --size-button-md-height: 42px;
+  --size-button-lg-height: 50px;
+  --size-input-height: 42px;
+  --size-textarea-min-height: 96px;
+  --size-dropdown-max-height: 240px;
+  --size-toggle-size: 44px;
+
+  /* Focus ring */
+  --ring-color: #105389;
+  --ring-width: 3px;
+  --ring-offset: 0;
+  --ring-alpha: 0.15;
+
+  /* Theme toggle */
+  --toggle-bg: #ffffff;
+  --toggle-border: #d0d5e8;
+  --toggle-shadow: rgba(17, 28, 78, 0.12);
+  --toggle-hover-bg: #f5f6fa;
+  --toggle-icon: #111c4e;
+}
+
+:root[data-theme="dark"] {
+  /* Dark mode overrides */
+  --neutral: #1a1f35;
+  --surface: #0d1020;
+  --surface-variant: #252b45;
+  --on-surface: #c8cde8;
+  --on-surface-variant: #9aa2c8;
+  --text-primary: #e8eaf2;
+  --text-secondary: #9aa2c8;
+  --text-muted: #6b7499;
+  --text-disabled: #3d4463;
+  --text-on-primary: #ffffff;
+  --text-on-secondary: #111c4e;
+  --border: #2e3556;
+  --border-focus: #3a7fd4;
+  --divider: #252b45;
+  --tertiary: #3a7fd4;
+  --tertiary-10: #1a2d4a;
+  --tertiary-30: #1e3d65;
+  --tertiary-50: #2a5585;
+  --tertiary-70: #3068a5;
+  --error: #e05c4b;
+  --error-light: #2d0a09;
+  --success: #2ecc71;
+  --success-light: #071f13;
+  --warning: #d4a017;
+  --warning-light: #1f1a03;
+
+  /* Theme toggle (dark) */
+  --toggle-bg: #1a1f35;
+  --toggle-border: #2e3556;
+  --toggle-shadow: rgba(0, 0, 0, 0.4);
+  --toggle-hover-bg: #252b45;
+  --toggle-icon: #e8eaf2;
+}
